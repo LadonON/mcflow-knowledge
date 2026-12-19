@@ -5,10 +5,10 @@ paper_api_version: "26.3"
 verified_by: "Infinity Engine Sounds feature (Doc.md 8.1), 2026-12-18: /ie sounds logs of the Blightbone Hound walk (yaw 0 and 90, 16+ cycles) and all Vaelen attacks, phase change and death; Vaelen at rest against keyframes; a posed overhand_toll screenshot; pack_sounds run with real ffmpeg into a throwaway pack copy plus gate_resource_pack; MockBukkit SoundPlayerTest and MobSoundsTest; gate_performance (hounds-25-ac), gate_memory and gate_thread_safety; screenshots in server/screenshots/sounds/"
 sources:
   - "research/Sounds on Paper 26.3.md"
-  - "research/BetterModel 3.8.0 Bone Positions.md"
+  - "modules/mobs/research/BetterModel 3.8.0 Bone Positions.md"
   - "plugins/infinityengine/src/main/java/dev/infinityengine/fx/SoundPlayer.java"
   - "plugins/infinityengine/src/main/java/dev/infinityengine/mob/MobBrain.java"
-  - "plugins/infinityengine/tools/mobtool/mobtool/deploy_cmd.py"
+  - "modules/mobs/tools/mobtool/mobtool/deploy_cmd.py"
 date: 2026-12-18
 ---
 

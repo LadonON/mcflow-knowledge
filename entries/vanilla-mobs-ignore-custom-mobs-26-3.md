@@ -4,7 +4,7 @@ minecraft_versions: ["26.3"]
 paper_api_version: "26.3"
 verified_by: "Infinity Engine, 2026-12-18: trader llama, iron golem and zoglin beside Vaelen before and after the fix, creeper blast and golem arrows against a plain-husk control (server/screenshots/vanilla-mobs/evidence.md); MockBukkit VanillaMobsTest; gate_performance against hounds-25-ac; gate_memory; gate_thread_safety"
 sources:
-  - "research/Vanilla Mobs Targeting Custom Mobs on Paper 26.3.md"
+  - "modules/mobs/research/Vanilla Mobs Targeting Custom Mobs on Paper 26.3.md"
   - "plugins/infinityengine/src/main/java/dev/infinityengine/mob/MobBrain.java"
 date: 2026-12-18
 ---

@@ -5,11 +5,11 @@ paper_api_version: "26.3"
 verified_by: "Infinity Engine Particles feature (Doc.md 8.2), 2026-12-18: end_rod trails on Vaelen's bell in pendulum_sweep and overhand_toll, screenshots from the side, front and straight above (server/screenshots/particles/, verifier-visual PASS); bell sound positions from baked paths matching the posed model and keyframe math at yaw 90; MockBukkit ParticlePlayerTest, BonePathsTest, DefinitionParserTest; mobtool PathTests; gate_performance runs against hounds-25-ac with and without particles and with the cap at 40; gate_memory; gate_thread_safety"
 sources:
   - "research/Particles on Paper 26.3.md"
-  - "research/BetterModel 3.8.0 Bone Tracking in Fast Swings.md"
+  - "modules/mobs/research/BetterModel 3.8.0 Bone Tracking in Fast Swings.md"
   - "plugins/infinityengine/src/main/java/dev/infinityengine/fx/ParticlePlayer.java"
   - "plugins/infinityengine/src/main/java/dev/infinityengine/fx/ParticleSender.java"
   - "plugins/infinityengine/src/main/java/dev/infinityengine/engine/BonePaths.java"
-  - "plugins/infinityengine/tools/mobtool/mobtool/paths_cmd.py"
+  - "modules/mobs/tools/mobtool/mobtool/paths_cmd.py"
 date: 2026-12-18
 ---
 
@@ -21,7 +21,7 @@ BetterModel 3.8.0's `RenderedBone.worldPosition()` is wrong in fast swings: thro
 
 Bone positions computed from the `.bbmodel` keyframes match what the client draws. That held for hound paws at yaw 0 and 90 and for Vaelen's feet and bell. So compute them ahead of time:
 
-- For every bone a mob config names, sample its pivot through every animation 4 times a tick, in blocks (pixels / 16), and save the samples as JSON next to the config (`mobtool sync` writes `mobs/<id>/paths/<model>.json`).
+- For every bone a mob config names, sample its pivot through every animation 4 times a tick, in blocks (pixels / 16), and save the samples as JSON next to the config (`mobtool sync` writes `content/mobs/<id>/paths/<model>.json`).
 - In the plugin, interpolate linearly between samples at a fractional animation tick, then turn the offset into the world. Blockbench models face -z, so for the mob's yaw: `wx = -x·cos(yaw) + z·sin(yaw)`, `wz = -z·cos(yaw) - x·sin(yaw)`, y unchanged.
 - This only works for keys whose curve you reproduce. Bake linear and step keys; skip bones with Catmull-Rom, Bezier, molang, `rotation_global` or quaternion interpolation anywhere up the parent chain, and fall back to BetterModel's position for those.
 - Re-bake after any model change. Stale paths are silently wrong.

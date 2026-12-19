@@ -4,7 +4,7 @@ minecraft_versions: ["26.3"]
 paper_api_version: "26.3"
 verified_by: "Infinity Engine Reactions feature (Doc.md 8.4), 2026-12-18: Vaelen on the real client (screenshots and RCON traces in server/screenshots/reactions/, verifier-visual PASS); MockBukkit ReactionsTest and DefinitionParserTest; gate_performance against hounds-25-ac; gate_memory; gate_thread_safety"
 sources:
-  - "research/BetterModel 3.8.0 Animation Layering and Tints.md"
+  - "modules/mobs/research/BetterModel 3.8.0 Animation Layering and Tints.md"
   - "plugins/infinityengine/src/main/java/dev/infinityengine/engine/BetterModelEngine.java"
   - "plugins/infinityengine/src/main/java/dev/infinityengine/mob/MobBrain.java"
 date: 2026-12-18
