@@ -65,6 +65,8 @@ The average is misleading on its own. One 40 ms GC pause inside the task adds 0.
 
 ## Not proven here
 
+- **Ten mobs hunting 25 bots.** With AI on and the bots dying and respawning, `gate_performance` failed twice (p95 229 and 538 ms, 19 and 24 bots dropped). The same ten mobs with AI off, attacking every 7 s, passed. Infinity Engine's own task stayed under 2 ms at p95; in 72 of 194 samples the main thread was waiting for a network thread (`syncUninterruptibly`). Whether real players cause it isn't known (`server/screenshots/after-module-move/evidence.md`, 2026-12-19).
+
 - **50 bots in view of 5 bosses.** About 30 of 50 mineflayer bots dropped (disconnected or timed out), and the 5-second p95 tick reached 80 ms. All bots run in one Node process behind ViaBackwards, and that process can't consume about 300,000 packets/s. One earlier run ran out of Netty direct memory (2 GB). Real clients may cope, but 200 kB/s per player near five bosses is a real cost. The display cap doesn't change it (see above). With bosses spread into separate arenas and IE's `animation-range: 48`, runs dropped 0 to 3 bots against 0 to 8 with it off, but single runs on this machine are too noisy to call it a fix.
 - **The real game client on the same machine slows the server.** With the client connected and rendering, the no-boss 10-bot median went from 9.9 ms to 15.1 ms, and 25-bot runs began dropping bots. Compare runs only with the same client state.
 - Client frame rate (the user measures it with F3).
