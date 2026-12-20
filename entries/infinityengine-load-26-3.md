@@ -2,11 +2,11 @@
 title: "Running BetterModel bosses under load on Paper 26.3"
 minecraft_versions: ["26.3"]
 paper_api_version: "26.3"
-verified_by: "Milestone 6 load test and milestone 7 reuse test, 2026-12-16: gate_performance runs with 1, 5 and 10 Vaelen bosses and 5 hounds (2026-12-17), removal timing with 10 and 30 bots watching, JFR with 1 ms sampling against 10, 25 and 50 mineflayer bots, /ie stats sampled every 5 s, JFR recordings, comparison of animating on and off the model's thread, 2026-12-19 (server/screenshots/ranged/evidence.md), TrackerQueueTest, MockBukkit tests MobSpawnTest, StepClockTest, TickTimerTest and DisplayCapTest; screenshots in server/screenshots/milestone6/"
+verified_by: "Milestone 6 load test and milestone 7 reuse test, 2026-12-16: gate_performance runs with 1, 5 and 10 Vaelen bosses and 5 hounds (2026-12-17), removal timing with 10 and 30 bots watching, JFR with 1 ms sampling against 10, 25 and 50 mineflayer bots, /ie stats sampled every 5 s, JFR recordings, comparison of animating on and off the model's thread, 2026-12-19 (server/screenshots/ranged/evidence.md), TrackerQueueTest, MockBukkit tests MobSpawnTest, StepClockTest, TickTimerTest and DisplayCapTest; screenshots in server/screenshots/milestone6/; background sending, 2026-12-20: content/mobs/hollow_astronomer/tests/tick_cost.txt, SendQueueTest"
 sources:
   - "bettermodel-3.8.0-paper.jar"
   - "paper-api-26.3.build.277"
-date: 2026-12-19
+date: 2026-12-20
 ---
 
 # Running BetterModel bosses under load on Paper 26.3
@@ -63,9 +63,26 @@ The average is misleading on its own. One 40 ms GC pause inside the task adds 0.
 
 **Hounds at scale (25 idle bots, 60 s, `gate_performance`).** No mobs: 12.0 ms median tick on battery (baseline `hounds-25`), 11.7 ms on mains power (`hounds-25-ac`). Five Blightbone Hounds in view (125 displays): 14.1 ms on battery and 13.8 ms on mains, +2.1 ms both times. An `/ie spawn` takes 1.7 to 4.4 ms for a hound and 3.2 to 7.5 ms for Vaelen, timed as the RCON round trip.
 
+**Send from one background thread.** Every packet sent from the main thread wakes the viewer's network thread. With model projectiles, trails and sounds that wake-up was most of the engine's tick time. `SendQueue` collects the tick's model moves, particles and sounds, and one thread sends them. Bukkit calls stay on the main thread; only BetterModel calls and packets already built run off it.
+
+- Waking the sender each tick cost 0.14 to 0.44 ms itself. It looks at the queue every 5 ms instead.
+- Queuing the particles alone didn't help. Finding nearby players by scanning all entities, and sounds still sent from the main thread, had to go too.
+- Showing, moving and closing one model must all go through the queue, or it can be shown after it was closed.
+
+| 25 bots, Hollow Astronomers fighting | Average | p50 | p95 | Worst tick |
+|---|---|---|---|---|
+| 1, sent from the main thread | 1.57 ms | | | |
+| 5, sent from the main thread | 3.39 ms | 2.37 ms | 8.02 ms | |
+| 1, sent in the background, two runs | 0.62 and 0.11 ms | 0.35 and 0.06 ms | 1.67 and 0.38 ms | 23.7 and 4.0 ms |
+| 5, sent in the background, two runs | 0.87 and 0.30 ms | 0.25 and 0.12 ms | 3.37 and 0.78 ms | 17.7 and 14.7 ms |
+
+The second run was on a server that had been up longer, with the real client connected as a 26th viewer. Single ticks still reach 15 to 24 ms, mostly vanilla's `player.damage()` (3 to 23 ms for a landed hit with 25 watchers) and spawning vexes. Script and output: `content/mobs/hollow_astronomer/tests/tick_cost.py`, `tick_cost.txt`.
+
+**Mobs from `/ie spawn` are saved with their chunk.** A script that spawns one where no player is, then removes it a second later, can miss: the chunk has unloaded, `/ie remove` finds nothing, and the mob returns when the chunk loads. That left 16 casters in the test arena and spoiled a measurement. Force-load the chunk first.
+
 ## Not proven here
 
-- **Ten mobs hunting 25 bots.** With AI on and the bots dying and respawning, `gate_performance` failed twice (p95 229 and 538 ms, 19 and 24 bots dropped). The same ten mobs with AI off, attacking every 7 s, passed. Infinity Engine's own task stayed under 2 ms at p95; in 72 of 194 samples the main thread was waiting for a network thread (`syncUninterruptibly`). Whether real players cause it isn't known (`server/screenshots/after-module-move/evidence.md`, 2026-12-19).
+- **Freezes while players join, when the processor is short.** Paper's main thread waits without a time limit for the joining player's network thread (`Connection.syncAfterConfigurationChange`). With a laptop's processor running slow (capped at about 6 W under full load), ten mobs hunting 25 bots froze the server in 8 of 8 runs, three of them also held to fewer cores. Earlier the same day, the same scene passed 4 of 4 at higher speed. Infinity Engine's code isn't in that wait. Not known: what sets the cap, and whether real players on a production server ever hit it. Check the machine's sustained speed before trusting a load run (`server/screenshots/join-freeze/evidence.md`, 2026-12-19).
 
 - **50 bots in view of 5 bosses.** About 30 of 50 mineflayer bots dropped (disconnected or timed out), and the 5-second p95 tick reached 80 ms. All bots run in one Node process behind ViaBackwards, and that process can't consume about 300,000 packets/s. One earlier run ran out of Netty direct memory (2 GB). Real clients may cope, but 200 kB/s per player near five bosses is a real cost. The display cap doesn't change it (see above). With bosses spread into separate arenas and IE's `animation-range: 48`, runs dropped 0 to 3 bots against 0 to 8 with it off, but single runs on this machine are too noisy to call it a fix.
 - **The real game client on the same machine slows the server.** With the client connected and rendering, the no-boss 10-bot median went from 9.9 ms to 15.1 ms, and 25-bot runs began dropping bots. Compare runs only with the same client state.

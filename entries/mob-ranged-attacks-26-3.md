@@ -43,6 +43,8 @@ Vanilla Thorns doesn't react to `LivingEntity#damage(double, DamageSource)`, eve
 
 5 bosses firing all four kinds in turn, 5 melee mobs and 25 bots: median tick 7.0 to 7.6 ms over four runs, with 1 or 2 attacks out at a time. The caps (12 a mob, 60 a world) weren't reached, so their cost isn't measured.
 
+Model projectiles must not send from the main thread: with five casters and 25 bots that took the engine's tick to 3 to 7 ms. See [infinityengine-load-26-3](infinityengine-load-26-3.md), "Send from one background thread".
+
 ## Still unproven
 
 - Arc, homing, bounce and burst are proven in unit tests only, against a fake world.
